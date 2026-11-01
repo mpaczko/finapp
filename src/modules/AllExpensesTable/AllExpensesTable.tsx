@@ -228,7 +228,7 @@ const ElementsTable = () => {
           message={
             areFiltersActive
               ? "Dla zastosowanych filtrów nie znaleziono wydatków."
-              : "Brak wydatków w tym miesaicu"
+              : "Brak wydatków w tym miesiącu"
           }
         />
       ) : (
@@ -241,7 +241,7 @@ const ElementsTable = () => {
       )}
 
       {!isTableLoading && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-auto flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">
             Pokazano {paginatedExpenses.length} z {filteredExpenses.length}{" "}
             wydatków
