@@ -3,10 +3,11 @@ import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 
 import { useYearlyExpensesQuery } from "../../features/expenses/queries";
-import { useCategoriesQuery } from "../../features/categories/queries";
 import { useSummaryVisibility } from "../../hooks/useSummaryVisibility";
 import { formatSummaryCurrency } from "../../lib/summaryVisibility";
 import TableSkeleton from "../../ui/TableSkeleton/TableSkeleton";
+import { ComboboxCategoriesStandalone } from "../../components/ComboboxCategories";
+import { Combobox } from "../../components/Combobox";
 
 type YearlyExpensesListProps = {
   year: number;
@@ -31,6 +32,27 @@ const MONTHS = [
   "Grudzień",
 ];
 
+type MonthFilterProps = {
+  value?: number;
+  onChange: (value?: number) => void;
+};
+
+const MonthFilter = ({ value, onChange }: MonthFilterProps) => (
+  <Combobox
+    value={value?.toString() ?? ""}
+    options={[
+      { value: "", label: "Wszystkie miesiące" },
+      ...MONTHS.map((month, index) => ({
+        value: (index + 1).toString(),
+        label: month,
+      })),
+    ]}
+    onChange={(month) => onChange(month ? Number(month) : undefined)}
+    placeholder="Wszystkie miesiące"
+    ariaLabel="Wybierz miesiąc"
+  />
+);
+
 const YearlyExpensesList = ({ year, enabled }: YearlyExpensesListProps) => {
   const [filters, setFilters] = useState<{
     category?: string;
@@ -46,7 +68,6 @@ const YearlyExpensesList = ({ year, enabled }: YearlyExpensesListProps) => {
     fetchNextPage,
     refetch,
   } = useYearlyExpensesQuery(year, filters, enabled);
-  const { data: categories = [] } = useCategoriesQuery(enabled);
   const [showValues] = useSummaryVisibility();
   const [scrollTop, setScrollTop] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -168,44 +189,29 @@ const YearlyExpensesList = ({ year, enabled }: YearlyExpensesListProps) => {
       <div className="flex flex-wrap items-end gap-3 border-b border-border-soft px-4 py-3 sm:px-5">
         <label className="flex min-w-44 flex-1 flex-col gap-1 text-sm font-medium text-foreground-soft">
           Kategoria
-          <select
+          <ComboboxCategoriesStandalone
             value={filters.category ?? ""}
-            onChange={(event) =>
+            onChange={(category) =>
               setFilters((current) => ({
                 ...current,
-                category: event.target.value || undefined,
+                category: category || undefined,
               }))
             }
-            className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-foreground focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-border"
-          >
-            <option value="">Wszystkie kategorie</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            placeholder="Wszystkie kategorie"
+          />
         </label>
 
         <label className="flex min-w-36 flex-1 flex-col gap-1 text-sm font-medium text-foreground-soft">
           Miesiąc
-          <select
-            value={filters.month ?? ""}
-            onChange={(event) =>
+          <MonthFilter
+            value={filters.month}
+            onChange={(month) =>
               setFilters((current) => ({
                 ...current,
-                month: event.target.value ? Number(event.target.value) : undefined,
+                month,
               }))
             }
-            className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-foreground focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-border"
-          >
-            <option value="">Wszystkie miesiące</option>
-            {MONTHS.map((month, index) => (
-              <option key={month} value={index + 1}>
-                {month}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         {hasActiveFilters && (
