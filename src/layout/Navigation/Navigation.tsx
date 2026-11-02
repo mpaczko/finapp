@@ -33,7 +33,7 @@ const Nav = () => {
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-soft bg-surface px-6 py-3 shadow-sm">
+    <nav className="fixed top-0 left-0 right-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-soft bg-surface px-6 py-3 shadow-sm">
       <div className="flex items-center justify-start gap-3">
         <Suspense
           fallback={
