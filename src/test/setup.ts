@@ -4,6 +4,15 @@ import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import { server } from "./mocks/server";
 
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+globalThis.ResizeObserver ??= ResizeObserverMock as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= () => undefined;
+
 const installJsdomStorage = () => {
   const domWindow = (
     globalThis as typeof globalThis & { jsdom?: { window: Window } }

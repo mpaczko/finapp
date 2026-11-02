@@ -20,13 +20,15 @@ it("requests yearly expenses with the selected category and month", async () => 
   renderWithProviders(<YearlyExpensesList year={2026} enabled />);
 
   await screen.findByText("Brak wydatków w wybranym roku.");
-  await user.selectOptions(screen.getByLabelText("Kategoria"), "jedzenie");
+  await user.click(screen.getByLabelText("Kategoria"));
+  await user.click(await screen.findByRole("option", { name: "jedzenie" }));
 
   await waitFor(() => {
     expect(requestUrls.at(-1)?.searchParams.get("category")).toBe("jedzenie");
   });
 
-  await user.selectOptions(screen.getByLabelText("Miesiąc"), "10");
+  await user.click(screen.getByLabelText("Miesiąc"));
+  await user.click(await screen.findByRole("option", { name: "Październik" }));
 
   await waitFor(() => {
     const requestUrl = requestUrls.at(-1);
