@@ -1,18 +1,15 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 
-import { PrismaService } from "../../prisma/prisma.service";
+import { CategoriesRepository } from "./categories.repository";
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
 
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly repository: CategoriesRepository) {}
 
   async findAll(userId: string) {
-    const categories = await this.prisma.category.findMany({
-      where: { user_id: userId },
-      orderBy: { id: "asc" },
-    });
+    const categories = await this.repository.findAll(userId);
 
     return categories.map((category) => ({
       ...category,
@@ -21,12 +18,7 @@ export class CategoriesService {
   }
 
   async create(userId: string, dto: CreateCategoryDto) {
-    const category = await this.prisma.category.create({
-      data: {
-        ...dto,
-        user_id: userId,
-      },
-    });
+    const category = await this.repository.create(userId, dto);
 
     return {
       ...category,
@@ -35,21 +27,13 @@ export class CategoriesService {
   }
 
   async update(userId: string, id: number, dto: UpdateCategoryDto) {
-    const existing = await this.prisma.category.findFirst({
-      where: {
-        id,
-        user_id: userId,
-      },
-    });
+    const existing = await this.repository.findById(userId, id);
 
     if (!existing) {
       throw new NotFoundException("Category not found");
     }
 
-    const category = await this.prisma.category.update({
-      where: { id },
-      data: dto,
-    });
+    const category = await this.repository.update(id, dto);
 
     return {
       ...category,
@@ -58,20 +42,13 @@ export class CategoriesService {
   }
 
   async remove(userId: string, id: number) {
-    const existing = await this.prisma.category.findFirst({
-      where: {
-        id,
-        user_id: userId,
-      },
-    });
+    const existing = await this.repository.findById(userId, id);
 
     if (!existing) {
       throw new NotFoundException("Category not found");
     }
 
-    await this.prisma.category.delete({
-      where: { id },
-    });
+    await this.repository.remove(id);
 
     return { id };
   }
