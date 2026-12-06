@@ -12,7 +12,6 @@ type YearlySummaryCardsProps = {
   loading: boolean;
   showValues: boolean;
   selectedBudget?: Budget;
-  selectedMonthBelongsToYear: boolean | undefined;
   selectedMonthIpBox: number;
   editingIpBox: boolean;
   ipBoxInputValue: string;
@@ -35,7 +34,6 @@ const YearlySummaryCards = ({
   loading,
   showValues,
   selectedBudget,
-  selectedMonthBelongsToYear,
   selectedMonthIpBox,
   editingIpBox,
   ipBoxInputValue,
@@ -65,7 +63,6 @@ const YearlySummaryCards = ({
       loading={loading}
       showValues={showValues}
       selectedBudget={selectedBudget}
-      selectedMonthBelongsToYear={selectedMonthBelongsToYear}
       selectedMonthIpBox={selectedMonthIpBox}
       editing={editingIpBox}
       inputValue={ipBoxInputValue}

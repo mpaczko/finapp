@@ -27,6 +27,7 @@ export const useUpdateBudgetMutation = (month: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: ["budgets", "update", month],
     mutationFn: ({ id, budget }: { id: number; budget: UpdateBudgetPayload }) =>
       budgetsApi.update(id, budget),
     onSuccess: () => {

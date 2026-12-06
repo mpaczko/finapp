@@ -4,6 +4,7 @@ import { pl } from "date-fns/locale";
 
 import { useYearlyExpensesQuery } from "../../features/expenses/queries";
 import { useSummaryVisibility } from "../../hooks/useSummaryVisibility";
+import { MONTH_NAMES } from "../../lib/monthNames";
 import { formatSummaryCurrency } from "../../lib/summaryVisibility";
 import TableSkeleton from "../../ui/TableSkeleton/TableSkeleton";
 import { ComboboxCategoriesStandalone } from "../../components/ComboboxCategories";
@@ -17,20 +18,6 @@ type YearlyExpensesListProps = {
 const ROW_HEIGHT = 52;
 const VIEWPORT_HEIGHT = 520;
 const OVERSCAN = 8;
-const MONTHS = [
-  "Styczeń",
-  "Luty",
-  "Marzec",
-  "Kwiecień",
-  "Maj",
-  "Czerwiec",
-  "Lipiec",
-  "Sierpień",
-  "Wrzesień",
-  "Październik",
-  "Listopad",
-  "Grudzień",
-];
 
 type MonthFilterProps = {
   value?: number;
@@ -42,7 +29,7 @@ const MonthFilter = ({ value, onChange }: MonthFilterProps) => (
     value={value?.toString() ?? ""}
     options={[
       { value: "", label: "Wszystkie miesiące" },
-      ...MONTHS.map((month, index) => ({
+      ...MONTH_NAMES.map((month, index) => ({
         value: (index + 1).toString(),
         label: month,
       })),

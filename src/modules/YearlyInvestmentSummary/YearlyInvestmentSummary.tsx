@@ -20,10 +20,11 @@ const YearlyInvestmentSummary = ({
   userId,
   selectedMonth,
 }: YearlyInvestmentSummaryProps) => {
-  const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
-  const [editingIpBox, setEditingIpBox] = useState(false);
-  const [ipBoxInputValue, setIpBoxInputValue] = useState("");
+  const year = Number(selectedMonth.slice(0, 4));
+  const [ipBoxDraft, setIpBoxDraft] = useState<{
+    month: string;
+    value: string;
+  } | null>(null);
   const [showValues] = useSummaryVisibility();
   const {
     availableCategories,
@@ -47,14 +48,14 @@ const YearlyInvestmentSummary = ({
   } = useYearlyComparisonSlots(availableCategories);
 
   const selectedMonthIpBox = Number(selectedBudget?.ip_box ?? 0);
-  const selectedMonthBelongsToYear = selectedBudget?.month.startsWith(
-    `${year}-`,
-  );
+  const activeIpBoxDraft = ipBoxDraft?.month === selectedMonth ? ipBoxDraft : null;
 
   const saveIpBoxValue = async () => {
-    if (!selectedBudget) return;
+    if (!selectedBudget || !activeIpBoxDraft || updateBudgetMutation.isPending) {
+      return;
+    }
 
-    const value = Number(ipBoxInputValue);
+    const value = Number(activeIpBoxDraft.value);
     if (!Number.isFinite(value) || value < 0) return;
 
     try {
@@ -62,7 +63,7 @@ const YearlyInvestmentSummary = ({
         id: selectedBudget.id,
         budget: { ip_box: value },
       });
-      setEditingIpBox(false);
+      setIpBoxDraft((draft) => (draft === activeIpBoxDraft ? null : draft));
     } catch (error) {
       console.error("Błąd podczas zapisu kwoty IP Box:", error);
     }
@@ -70,11 +71,7 @@ const YearlyInvestmentSummary = ({
 
   return (
     <div className="w-full min-w-0 rounded-3xl border border-border-soft bg-surface p-5 shadow-sm">
-      <YearlySummaryHeader
-        year={year}
-        currentYear={currentYear}
-        onYearChange={setYear}
-      />
+      <YearlySummaryHeader year={year} />
 
       <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.5fr)] xl:items-start">
         <section className="min-w-0">
@@ -83,17 +80,20 @@ const YearlyInvestmentSummary = ({
             loading={summaryLoading}
             showValues={showValues}
             selectedBudget={selectedBudget}
-            selectedMonthBelongsToYear={selectedMonthBelongsToYear}
             selectedMonthIpBox={selectedMonthIpBox}
-            editingIpBox={editingIpBox}
-            ipBoxInputValue={ipBoxInputValue}
+            editingIpBox={Boolean(activeIpBoxDraft)}
+            ipBoxInputValue={activeIpBoxDraft?.value ?? ""}
             isSavingIpBox={updateBudgetMutation.isPending}
             onStartEditingIpBox={() => {
-              setIpBoxInputValue(selectedMonthIpBox.toFixed(2));
-              setEditingIpBox(true);
+              setIpBoxDraft({
+                month: selectedMonth,
+                value: selectedMonthIpBox.toFixed(2),
+              });
             }}
-            onIpBoxInputChange={setIpBoxInputValue}
-            onCancelEditingIpBox={() => setEditingIpBox(false)}
+            onIpBoxInputChange={(value) =>
+              setIpBoxDraft({ month: selectedMonth, value })
+            }
+            onCancelEditingIpBox={() => setIpBoxDraft(null)}
             onSaveIpBox={saveIpBoxValue}
             comparisonSlots={comparisonSlots}
             comparisonData={comparisonData}

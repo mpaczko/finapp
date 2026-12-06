@@ -16,6 +16,7 @@ import {
   accentOptions,
   useTheme,
 } from "../../components/ThemeProvider/themeContext";
+import BudgetPeriodPicker from "./BudgetPeriodPicker";
 
 const MultipleExpenses = lazy(() => import("../../modules/MultipleExpenses"));
 
@@ -33,8 +34,17 @@ const Nav = () => {
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-soft bg-surface px-6 py-3 shadow-sm">
-      <div className="flex items-center justify-start gap-3">
+    <nav className="sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border-soft bg-surface px-3 py-3 shadow-sm lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-6">
+      <div className="col-span-2 flex items-center justify-center gap-2 sm:gap-4 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">Budżet</h1>
+
+        <BudgetPeriodPicker
+          selectedMonth={selectedMonth}
+          onChange={(month) => dispatch(setSelectedMonth(month))}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-start gap-2 lg:col-start-1 lg:row-start-1 lg:gap-3">
         <Suspense
           fallback={
             <Button disabled className="animate-pulse">
@@ -47,21 +57,7 @@ const Nav = () => {
         <DeferredExpenseDialog />
       </div>
 
-      <div className="flex items-center justify-center gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">Budżet</h1>
-
-        <input
-          name="month"
-          type="month"
-          value={selectedMonth}
-          aria-label="Wybierz miesiąc budżetu"
-          onClick={(e) => e.currentTarget.showPicker?.()}
-          onChange={(e) => dispatch(setSelectedMonth(e.target.value))}
-          className="max-w-[195px] cursor-pointer appearance-none rounded-2xl border border-border bg-surface-muted px-5 py-2.5 text-center text-lg font-semibold text-foreground shadow-sm outline-none transition hover:border-border-strong hover:bg-surface hover:shadow-md focus:border-border-strong focus:bg-surface focus:ring-4 focus:ring-border [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-        />
-      </div>
-
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center justify-end gap-2 lg:col-start-3 lg:row-start-1 lg:gap-3">
         <Button
           type="button"
           variant="outline"

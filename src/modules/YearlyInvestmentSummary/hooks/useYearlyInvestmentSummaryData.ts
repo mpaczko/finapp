@@ -8,6 +8,11 @@ import { useCategoriesQuery } from "../../../features/categories/queries";
 import { useYearlyExpenseTotalsQuery } from "../../../features/expenses/queries";
 import { useYearlySummaryQuery } from "../../../features/summary/queries";
 import { categoryChartColors } from "../../../lib/categoryColors";
+import type { Category } from "../../../lib/categoriesApi";
+import type { MonthlyExpenseTotal } from "../../../lib/expensesApi";
+
+const EMPTY_CATEGORIES: Category[] = [];
+const EMPTY_MONTHLY_TOTALS: MonthlyExpenseTotal[] = [];
 
 type UseYearlyInvestmentSummaryDataParams = {
   userId: string | null;
@@ -29,9 +34,11 @@ export const useYearlyInvestmentSummaryData = ({
     year,
     enabled,
   );
-  const { data: monthlyTotals = [], isLoading: monthlyTotalsLoading } =
-    useYearlyExpenseTotalsQuery(year, enabled);
-  const { data: categories = [] } = useCategoriesQuery(enabled);
+  const {
+    data: monthlyTotals = EMPTY_MONTHLY_TOTALS,
+    isLoading: monthlyTotalsLoading,
+  } = useYearlyExpenseTotalsQuery(year, enabled);
+  const { data: categories = EMPTY_CATEGORIES } = useCategoriesQuery(enabled);
 
   const availableCategories = useMemo(() => {
     const names = categories.map((category) => category.name);

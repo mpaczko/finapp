@@ -150,7 +150,7 @@ const Main = ({ userId, selectedMonth }: Props) => {
   };
 
   return (
-    <main className="px-4 pb-20 pt-25 sm:px-6">
+    <main className="px-4 pb-20 pt-8 sm:px-6">
       <div className="mx-auto max-w-[1800px]">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

@@ -7,7 +7,6 @@ type YearlyIpBoxCardProps = {
   loading: boolean;
   showValues: boolean;
   selectedBudget?: Budget;
-  selectedMonthBelongsToYear: boolean | undefined;
   selectedMonthIpBox: number;
   editing: boolean;
   inputValue: string;
@@ -23,7 +22,6 @@ const YearlyIpBoxCard = ({
   loading,
   showValues,
   selectedBudget,
-  selectedMonthBelongsToYear,
   selectedMonthIpBox,
   editing,
   inputValue,
@@ -47,7 +45,7 @@ const YearlyIpBoxCard = ({
       )}
     </div>
 
-    {selectedBudget && selectedMonthBelongsToYear && (
+    {selectedBudget && (
       <div className="mt-2 border-t border-border pt-2">
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted">
           <span>Kwota dla {selectedBudget.month}</span>
